@@ -41,9 +41,10 @@ features fails on the fallback with a message naming each gap (`fallback_report`
 
 - "All options" means everything MLT exposes: the `raw` effect and `mlt_service_params` reach any MLT filter, but
   only the 15 named effects have friendly parameters and fallback support.
-- The melt renderer path is generated from the MLT XML documentation and verified by the CI workflow
-  (`.github/workflows/ci.yml`, installs melt). It was not rendered in the sandbox where this was written.
-  Wipe transitions and filter timing inside clips are the likeliest places to need adjustment after the first CI run.
+- The melt render path is verified by CI (`.github/workflows/ci.yml` installs melt and renders a 9:16 project with two
+  clips, a dissolve, music, text and subtitles, then checks the output duration). Not yet checked by eye or by test:
+  wipe/fade_black transitions and how individual effects look under melt. Those are the likeliest places to need
+  adjustment.
 - No auto-captioning (speech to text), stickers, or one-tap templates. Bring an SRT.
 - Keyframed effect parameters are only available through `raw`.
 
