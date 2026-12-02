@@ -37,7 +37,16 @@ def render_melt(proj: dict, out_path: str, preset: str, workdir: str, timeout: i
     xml_path = os.path.join(workdir, "render.mlt")
     with open(xml_path, "w", encoding="utf-8") as f:
         f.write(mltxml.build(proj, xml_path))
-    cmd = [melt, xml_path, "-consumer", f"avformat:{out_path}", f"vcodec={ps['vcodec']}", f"crf={ps['crf']}",
+    # melt otherwise adopts the first clip's profile (e.g. 25 fps), which rescales the timeline
+    from fractions import Fraction
+    pr = proj["profile"]
+    fr = Fraction(float(pr["fps"])).limit_denominator(1001)
+    prof_path = os.path.join(workdir, "profile")
+    with open(prof_path, "w") as f:
+        f.write(f"description=mltmcp\nframe_rate_num={fr.numerator}\nframe_rate_den={fr.denominator}\n"
+                f"width={pr['width']}\nheight={pr['height']}\nprogressive=1\nsample_aspect_num=1\n"
+                f"sample_aspect_den=1\ndisplay_aspect_num={pr['width']}\ndisplay_aspect_den={pr['height']}\ncolorspace=709\n")
+    cmd = [melt, "-profile", prof_path, xml_path, "-consumer", f"avformat:{out_path}", f"vcodec={ps['vcodec']}", f"crf={ps['crf']}",
            f"width={proj['profile']['width']}", f"height={proj['profile']['height']}", "pix_fmt=yuv420p"]
     cmd += ["an=1"] if ps["acodec"] == "none" else [f"acodec={ps['acodec']}", f"ab={ps['ab']}"]
     r = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
