@@ -13,3 +13,27 @@ jobs:
       - run: pip install -e .[test]
       - name: Tests (includes the real melt render test, which skips locally if melt is absent)
         run: pytest -v
+      - name: Debug melt render (on failure)
+        if: failure()
+        run: |
+          python - <<'PY'
+          import subprocess, glob, os, tempfile
+          from mltmcp import ops
+          d = tempfile.mkdtemp()
+          def mk(n, src):
+              subprocess.run(["ffmpeg","-y","-loglevel","error","-f","lavfi","-i",src,"-f","lavfi","-i","sine=f=440:d=4","-c:v","libx264","-pix_fmt","yuv420p","-c:a","aac","-shortest",f"{d}/{n}.mp4"],check=True)
+          mk("a","testsrc=s=640x360:r=25:d=4"); mk("b","smptebars=s=640x360:r=25:d=4")
+          subprocess.run(["ffmpeg","-y","-loglevel","error","-f","lavfi","-i","sine=f=220:d=10",f"{d}/m.wav"],check=True)
+          def run(label, build):
+              p=f"{d}/{label}.json"; ops.create_project(p,"9:16"); build(p)
+              ops.export_mlt_xml(p,f"{d}/{label}.mlt"); print("=====",label); print(open(f"{d}/{label}.mlt").read())
+              r=ops.render_project(p,f"{d}/{label}.mp4",renderer="melt"); print(label,"duration",r["info"]["duration"])
+          def one(p):
+              a=ops.import_media(p,f"{d}/a.mp4")["media_id"]; v=ops.add_track(p)["track_id"]; ops.add_clip(p,v,a,out_point=3)
+          def two(p):
+              a=ops.import_media(p,f"{d}/a.mp4")["media_id"]; b=ops.import_media(p,f"{d}/b.mp4")["media_id"]; v=ops.add_track(p)["track_id"]
+              c1=ops.add_clip(p,v,a,out_point=3)["clip_id"]; c2=ops.add_clip(p,v,b,out_point=3)["clip_id"]; ops.add_transition(p,c1,c2,"dissolve",1.0)
+          for n,f in (("one",one),("two",two)):
+              try: run(n,f)
+              except Exception as e: print(n,"ERR",e)
+          PY
