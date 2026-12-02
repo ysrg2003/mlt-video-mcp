@@ -1,0 +1,20 @@
+[project]
+name = "mlt-video-mcp"
+version = "0.1.0"
+description = "MCP server for video editing on the MLT framework (Shotcut/Kdenlive engine), with an ffmpeg fallback renderer"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = ["mcp>=1.2"]
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[project.scripts]
+mlt-video-mcp = "mltmcp.server:main"
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["mltmcp"]
