@@ -77,4 +77,4 @@ Every tool takes the project file path first, so state lives on disk and the ser
 Covers edit logic, MLT XML structure, an end-to-end fallback render of a 9:16 project (dissolve, text, subtitles,
 music, effects) checked with ffprobe and frame sampling, an MCP stdio handshake, and a melt render test that runs when melt is installed.
 
-MIT licensed.
+MIT licensed, copyright Yousef Ghaben.
